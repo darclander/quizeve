@@ -1,19 +1,42 @@
 <script>
-  import Router, { push } from "svelte-spa-router";
-  import routes from "./routes.js";
+  import { onMount } from "svelte";
   import io from "socket.io-client";
+  import Lobby from "./screens/Lobby.svelte";
+  import JoinRoom from "./screens/JoinRoom.svelte";
+  import Room from "./screens/Room.svelte";
 
-  // Socket instance shared across the app
-  const socket = io("http://localhost:5000");
-
-  // Optional: you can keep some global player state here
+  let socket;
+  let screen = "lobby";
+  let roomCode = "";
   let player = {};
 
-  // Function to create a room
+  onMount(() => {
+    socket = io("http://localhost:5000");
+
+    // Check URL for room
+    const path = window.location.pathname;
+    const match = path.match(/^\/room\/([A-Z0-9]+)$/i);
+    if (match) {
+      roomCode = match[1].toUpperCase();
+      screen = "join"; // or "room" if auto-join
+    }
+  });
+
+  function goToJoin() {
+    screen = "join";
+    roomCode = "";
+  }
+
+  function handleJoined(event) {
+    roomCode = event.detail.roomCode;
+    player = event.detail.player;
+    screen = "room";
+  }
+
   async function createRoom() {
     const res = await fetch("/create-room", { method: "POST" });
     const data = await res.json();
-    const roomCode = data.room_code;
+    roomCode = data.room_code;
 
     // Auto-join as host
     player = { name: "Admin", icon: "🦄", sound: "meow" };
@@ -25,24 +48,15 @@
       is_host: true
     });
 
-    // Navigate to room
-    push(`/room/${roomCode}`);
-  }
-
-  // Function to handle JoinRoom completion
-  function handleJoined(event) {
-    player = event.detail.player;
-    const roomCode = event.detail.roomCode;
-    push(`/room/${roomCode}`);
+    screen = "room";
+    history.pushState({}, "", `/room/${roomCode}`);
   }
 </script>
 
-<Router {routes} let:params>
-  <!-- You can pass the socket and player as props to every page -->
-  <svelte:component this={params.component}
-                    {socket}
-                    {player}
-                    {params}
-                    on:joined={handleJoined}
-                    on:createRoom={createRoom} />
-</Router>
+{#if screen === "lobby"}
+  <Lobby on:create={createRoom} on:join={goToJoin}/>
+{:else if screen === "join"}
+  <JoinRoom {socket} {roomCode} on:joined={handleJoined}/>
+{:else if screen === "room"}
+  <Room {roomCode} {socket} {player}/>
+{/if}
