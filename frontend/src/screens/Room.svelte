@@ -2,17 +2,19 @@
   import { onMount, onDestroy } from "svelte";
   import io from "socket.io-client";
 
-  export let params;
-  const roomCode = params.roomCode;
+    export let params;
+    const roomCode = params.roomCode;
 
-  const username = localStorage.getItem("username");
-  const icon = localStorage.getItem("icon");
-  const sound = localStorage.getItem("sound");
+    const username = localStorage.getItem("username");
+    const icon = localStorage.getItem("icon");
+    const sound = localStorage.getItem("sound");
 
-  let socket;
-  let players = [];
-  let pressedBy = [];
-  let isHost = false;
+    let socket;
+    let config = {};
+    let revealed = {};
+    let players = [];
+    let pressedBy = [];
+    let isHost = false;
 
   onMount(() => {
     if (!username) {
@@ -27,6 +29,13 @@
                                 is_spectator: localStorage.getItem("isSpectator") === "true",
                                 icon: icon,
                                 sound: sound });
+
+        
+    socket.on("config_loaded", (c) => {
+        console.log("Config loaded")
+        config = c;
+        revealed = {};
+    });
 
     socket.on("room_update", (data) => {
       players = data.players;
@@ -51,7 +60,28 @@
     socket.on("reset_presses", () => {
       pressedBy = [];
     });
+
+    socket.on("question_revealed", (data) => {
+      const key = `${data.stage}:${data.category}:${data.value}`;
+      revealed[key] = data.text;
+    });
   });
+
+  function loadConfig(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const json = JSON.parse(reader.result);
+      socket.emit("load_config", { room: roomCode, username, config: json });
+    };
+    reader.readAsText(file);
+  }
+
+  function revealQuestion(stage, category, value) {
+    socket.emit("reveal_question", { room: roomCode, stage, category, value });
+  }
 
   onDestroy(() => {
     socket?.disconnect();
@@ -120,10 +150,53 @@
     {#if isHost}
       <h3>Host Controls</h3>
       <button on:click={resetPresses}>Reset Presses</button>
+      <input type="file" on:change={loadConfig} />
     {/if}
+
   </div>
 </div>
+
+
+
+<div class="board">
+  {#each Object.keys(config) as stage}
+    <h3>{stage}</h3>
+    {#each Object.keys(config[stage].categories) as category}
+      <h4>{category}</h4>
+        {#each Object.keys(config[stage].categories[category]) as value}
+        <button on:click={() => isHost && revealQuestion(stage, category, value)}>
+            {revealed[`${stage}:${category}:${value}`] ? revealed[`${stage}:${category}:${value}`] : value}
+        </button>
+        {/each}
+    {/each}
+  {/each}
+</div>
+
+
 <style>
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+
+button {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  background: #5fa8ff;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #ccc;
+  cursor: default;
+}
+
 .page {
   min-height: 100vh;
   display: flex;

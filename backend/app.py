@@ -76,11 +76,15 @@ def handle_press(data):
     print("Handle press")
     room = data["room"]
     username = socket_to_player.get(request.sid)
-    if not username:
-        return
-    if username not in rooms[room]["presses"]:
-        rooms[room]["presses"].append(username)
-    emit("button_pressed", {"name": username}, room=room)
+    room = data["room"]
+    username = data["username"]
+    room_data = rooms[room]
+
+    # only first player can buzz in
+    if not room_data["current_buzz"]:
+        room_data["current_buzz"] = username
+        emit("player_buzzed", {"name": username}, room=room)
+
 
 @socketio.on("reset_presses")
 def handle_reset(data):
