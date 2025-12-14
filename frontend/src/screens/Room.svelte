@@ -5,7 +5,9 @@
   export let params;
   const roomCode = params.roomCode;
 
-  const username = localStorage.getItem("username"); // still needed for joining
+  const username = localStorage.getItem("username");
+  const icon = localStorage.getItem("icon");
+  const sound = localStorage.getItem("sound");
 
   let socket;
   let players = [];
@@ -18,9 +20,13 @@
       return;
     }
 
-    socket = io("http://localhost:5000");
+    socket = io("http://192.168.1.156:5000");
 
-    socket.emit("join_room", { room: roomCode, username: username, is_spectator: localStorage.getItem("isSpectator") === "true" });
+    socket.emit("join_room", { room: roomCode,
+                                username: username, 
+                                is_spectator: localStorage.getItem("isSpectator") === "true",
+                                icon: icon,
+                                sound: sound });
 
     socket.on("room_update", (data) => {
       players = data.players;
@@ -31,9 +37,15 @@
     });
 
     socket.on("button_pressed", (data) => {
+        console.log(players)
       if (!pressedBy.includes(data.name)) {
         pressedBy = [...pressedBy, data.name];
       }
+        const player = players.find(p => p.name === data.name);
+        if (player?.sound) {
+            const audio = new Audio(`/sounds/${player.sound}.mp3`);
+            audio.play();
+        }
     });
 
     socket.on("reset_presses", () => {
@@ -61,7 +73,7 @@
     <h3>Players</h3>
     <ul>
       {#each players as p}
-        <li>{p.name} {p.is_host ? "(host)" : ""}</li>
+        <span>{p.icon}</span> <strong>{p.name}</strong> ({p.sound}) {p.is_host ? "(host)" : ""}
       {/each}
     </ul>
 

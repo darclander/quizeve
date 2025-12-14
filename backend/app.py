@@ -93,6 +93,36 @@ def handle_reset(data):
 
     emit("reset_presses", {}, room=room)
 
+@socketio.on("load_config")
+def handle_load_config(data):
+    room = data["room"]
+    config = data["config"]  # JSON sent by host
+
+    if room in rooms and rooms[room]["host"] == data["username"]:
+        rooms[room]["config"] = config
+        rooms[room]["revealed"] = {}  # reset revealed questions
+        emit("config_loaded", config, room=room)
+
+
+@socketio.on("reveal_question")
+def handle_reveal_question(data):
+    room = data["room"]
+    stage = data["stage"]
+    category = data["category"]
+    value = data["value"]
+
+    key = f"{stage}:{category}:{value}"
+    rooms[room]["revealed"][key] = True
+
+    # broadcast the revealed question to all players
+    question_text = rooms[room]["config"][stage]["categories"][category][value]
+    emit("question_revealed", {"stage": stage, "category": category, "value": value, "text": question_text}, room=room)
+
+
+
+
+
+
 if __name__ == "__main__":
-    socketio.run(app, debug=True)
+    socketio.run(app, host="0.0.0.0", port=5000, debug=True)
 

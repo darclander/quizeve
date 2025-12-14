@@ -6,7 +6,7 @@
     async function createRoom() {
         if (!username) return alert("Enter your name");
 
-        const res = await fetch("http://localhost:5000/create-room", { method: "POST" });
+        const res = await fetch("http://192.168.1.156:5000/create-room", { method: "POST" });
         const data = await res.json();
         roomCode = data.room_code;
 

@@ -2,10 +2,14 @@
     import { push } from "svelte-spa-router";
     let roomCode = "";
     let username = "";
+    let icon = "🐱";
+    let sound = "meow";
 
     function join() {
         if (!roomCode) return alert("Enter room code");
         localStorage.setItem("username", username || "");
+        localStorage.setItem("icon", icon);
+        localStorage.setItem("sound", sound);
         localStorage.setItem("isSpectator", username === "" ? "true" : "false");
         push(`/room/${roomCode}`);
     }
@@ -17,6 +21,21 @@
 
     <input placeholder="Room Code" bind:value={roomCode} />
     <input placeholder="Your name (optional)" bind:value={username} />
+    <label>Icon:</label>
+    <select bind:value={icon}>
+      <option>🐱</option>
+      <option>🐶</option>
+      <option>🦊</option>
+      <option>🐸</option>
+    </select>
+
+    <label>Sound:</label>
+    <select bind:value={sound}>
+      <option>meow</option>
+      <option>woof</option>
+      <option>croak</option>
+      <option>hiss</option>
+    </select>
 
     <button on:click={join}>
       Enter Room
