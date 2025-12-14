@@ -1,59 +1,48 @@
 <script>
-  function createRoom() {
-    console.log("Create room clicked");
+  import Router, { push } from "svelte-spa-router";
+  import routes from "./routes.js";
+  import io from "socket.io-client";
+
+  // Socket instance shared across the app
+  const socket = io("http://localhost:5000");
+
+  // Optional: you can keep some global player state here
+  let player = {};
+
+  // Function to create a room
+  async function createRoom() {
+    const res = await fetch("/create-room", { method: "POST" });
+    const data = await res.json();
+    const roomCode = data.room_code;
+
+    // Auto-join as host
+    player = { name: "Admin", icon: "🦄", sound: "meow" };
+    socket.emit("join_room", {
+      room: roomCode,
+      username: player.name,
+      icon: player.icon,
+      sound: player.sound,
+      is_host: true
+    });
+
+    // Navigate to room
+    push(`/room/${roomCode}`);
   }
 
-  function joinRoom() {
-    console.log("Join room clicked");
+  // Function to handle JoinRoom completion
+  function handleJoined(event) {
+    player = event.detail.player;
+    const roomCode = event.detail.roomCode;
+    push(`/room/${roomCode}`);
   }
 </script>
 
-<main>
-  <h1>QuizEVE!</h1>
-
-  <div class="buttons">
-    <button on:click={createRoom}>Create Room</button>
-    <button on:click={joinRoom}>Join Room</button>
-  </div>
-</main>
-
-<style>
-  main {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: #0b1c2d;
-    font-family: Arial, sans-serif;
-  }
-
-  h1 {
-    color: #ffd700;
-    margin-bottom: 40px;
-    font-size: 48px;
-  }
-
-  .buttons {
-    display: flex;
-    gap: 20px;
-  }
-
-  button {
-    font-size: 20px;
-    padding: 15px 40px;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-  }
-
-  button:first-child {
-    background: #1e90ff;
-    color: white;
-  }
-
-  button:last-child {
-    background: #32cd32;
-    color: white;
-  }
-</style>
+<Router {routes} let:params>
+  <!-- You can pass the socket and player as props to every page -->
+  <svelte:component this={params.component}
+                    {socket}
+                    {player}
+                    {params}
+                    on:joined={handleJoined}
+                    on:createRoom={createRoom} />
+</Router>
