@@ -26,7 +26,7 @@ def serve_spa(path):
 @app.route("/create-room", methods=["POST"])
 def create_room():
     room_code = generate_room_code()
-    rooms[room_code] = {"players": [], "host": None, "presses": []}
+    rooms[room_code] = {"players": [], "host": None, "presses": [], "current_buzz": None}
     return jsonify({"room_code": room_code})
 
 # Get room info API
@@ -49,7 +49,7 @@ def handle_join(data):
     is_spectator = data.get("is_spectator", False)
 
     if room not in rooms:
-        rooms[room] = {"players": [], "host": None, "presses": []}
+        rooms[room] = {"players": [], "host": None, "presses": [], "current_buzz": None}
     
     # Determine if this user is the host
     if rooms[room]["host"] is None:
@@ -75,16 +75,30 @@ def handle_join(data):
 def handle_press(data):
     print("Handle press")
     room = data["room"]
-    username = socket_to_player.get(request.sid)
-    room = data["room"]
     username = data["username"]
     room_data = rooms[room]
+    print(room_data)
 
     # only first player can buzz in
     if not room_data["current_buzz"]:
         room_data["current_buzz"] = username
         emit("player_buzzed", {"name": username}, room=room)
 
+@socketio.on("buzz_result")
+def buzz_result(data):
+    room = data["room"]
+    result = data["result"]
+    room_data = rooms[room]
+
+    player = next((p for p in room_data["players"] if p["name"] == room_data["current_buzz"]), None)
+    if player and result == "correct":
+        player["score"] += 1  # award point
+
+    room_data["current_buzz"] = None
+    room_data["pressed_players"] = []  # reset for next question
+
+    emit("buzz_result", {"result": result, "player": player}, room=room)
+    emit("room_update", room_data, room=room)
 
 @socketio.on("reset_presses")
 def handle_reset(data):

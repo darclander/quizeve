@@ -1,6 +1,6 @@
 <script>
-  import { onMount, onDestroy } from "svelte";
-  import io from "socket.io-client";
+    import { onMount, onDestroy } from "svelte";
+    import io from "socket.io-client";
 
     export let params;
     const roomCode = params.roomCode;
@@ -65,7 +65,20 @@
       const key = `${data.stage}:${data.category}:${data.value}`;
       revealed[key] = data.text;
     });
+    
+    socket.on("player_buzzed", (data) => {
+        currentBuzz = data.name;
+    });
   });
+
+    let currentBuzz = null;
+
+
+
+    function handleBuzzResult(result) {
+        socket.emit("buzz_result", { room: roomCode, result });
+        currentBuzz = null;
+    }
 
   function loadConfig(event) {
     const file = event.target.files[0];
@@ -88,7 +101,7 @@
   });
 
   function pressButton() {
-    socket.emit("press_button", { room: roomCode });
+    socket.emit("press_button", { room: roomCode, username: username });
   }
 
   function resetPresses() {
@@ -107,7 +120,9 @@
       {/each}
     </ul>
 
-    <button on:click={pressButton}>Press</button>
+    {#if !isHost && !localStorage.getItem("isSpectator")}
+        <button on:click={pressButton} disabled={pressedPlayers.includes(username) || currentBuzz}>Press!</button>
+    {/if}
 
     {#if pressedBy.length}
       <h3>Pressed by</h3>
@@ -119,9 +134,19 @@
     {/if}
 
     {#if isHost}
+        {#if currentBuzz}
+            <!-- Full-screen display of buzzed player -->
+            <div class="buzz-screen">
+            <h1>{currentBuzz} buzzed in!</h1>
+            <button on:click={() => handleBuzzResult("correct")}>Correct</button>
+            <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
+            </div>
+        {/if}
+    {/if}
+
+    {#if isHost}
       <h3>Host Controls</h3>
       <button on:click={resetPresses}>Reset Presses</button>
-      <!-- add more host-only buttons here -->
     {/if}
   </div>
 </div>
@@ -174,7 +199,31 @@
 
 
 <style>
-
+.buzz-screen {
+  position: fixed;
+  top:0;
+  left:0;
+  width: 100%;
+  height: 100%;
+  background: #5fa8ff;
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color:white;
+  font-size: 3rem;
+  z-index: 1000;
+}
+.buzz-screen button {
+  margin-top: 20px;
+  padding: 16px 32px;
+  font-size: 2rem;
+  border:none;
+  border-radius: 10px;
+  background:white;
+  color:#5fa8ff;
+  cursor:pointer;
+}
 .board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
