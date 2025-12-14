@@ -1,104 +1,61 @@
 <script>
-  import { createEventDispatcher, onMount } from "svelte";
+    import { push } from "svelte-spa-router";
+    let roomCode = "";
+    let username = "";
 
-  export let socket;
-  export let roomCode = ""; // optional, may come from URL
-
-  const dispatch = createEventDispatcher();
-
-  let roomInput = ""; // room code input field
-  let username = "";
-  let icon = "🐱";
-  let sound = "meow";
-  let error = "";
-
-  onMount(() => {
-    // initialize roomInput from prop if provided
-    roomInput = roomCode || "";
-  });
-
-  function joinRoom() {
-    const codeToJoin = roomInput.trim().toUpperCase();
-    if (!codeToJoin || !username) {
-      error = "Room code and username are required";
-      return;
+    function join() {
+        if (!roomCode) return alert("Enter room code");
+        localStorage.setItem("username", username || "");
+        localStorage.setItem("isSpectator", username === "" ? "true" : "false");
+        push(`/room/${roomCode}`);
     }
-
-    const playerData = { name: username, icon, sound };
-
-    socket.emit("join_room", {
-      room: codeToJoin,
-      username,
-      icon,
-      sound,
-      is_host: false
-    });
-
-    dispatch("joined", { roomCode: codeToJoin, player: playerData });
-
-    // update URL to match the room
-    history.pushState({}, "", `/room/${codeToJoin}`);
-  }
 </script>
 
-<div class="join-room">
-  <h2>Join a Room</h2>
+<div class="page">
+  <div class="card">
+    <h2>Join Room</h2>
 
-  
-    <input placeholder="Room Code" bind:value={roomInput} />
+    <input placeholder="Room Code" bind:value={roomCode} />
+    <input placeholder="Your name (optional)" bind:value={username} />
 
-    <input placeholder="Your Name" bind:value={username} />
-
-  <label>Icon:</label>
-  <select bind:value={icon}>
-    <option>🐱</option>
-    <option>🐶</option>
-    <option>🦊</option>
-    <option>🐸</option>
-  </select>
-
-  <label>Sound:</label>
-  <select bind:value={sound}>
-    <option>meow</option>
-    <option>woof</option>
-    <option>croak</option>
-    <option>hiss</option>
-  </select>
-
-  <button on:click={joinRoom}>Join Room</button>
-
-  {#if error}
-    <p style="color:red">{error}</p>
-  {/if}
+    <button on:click={join}>
+      Enter Room
+    </button>
+  </div>
 </div>
+
 <style>
-.join-room {
-  height: 100vh;                 /* full viewport height */
+.page {
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  justify-content: center;       /* vertical centering */
-  align-items: center;           /* horizontal centering */
-  gap: 10px;                     /* space between elements */
-  font-family: Arial, sans-serif;
-  background: #0b1c2d;
-  color: white;
+  justify-content: center;
+  align-items: center;
+  background: #e6f0fa;
 }
 
-input, select, button {
-  padding: 10px;
-  margin: 5px 0;
-  font-size: 16px;
-  border-radius: 5px;
-  border: none;
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
 }
 
 button {
-  background-color: #1e90ff;
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #5fa8ff;
   color: white;
-  cursor: pointer;
-}
-
-button:hover {
-  background-color: #1c86ee;
 }
 </style>

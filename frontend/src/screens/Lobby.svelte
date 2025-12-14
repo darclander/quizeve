@@ -1,63 +1,52 @@
 <script>
-  import { createEventDispatcher } from "svelte";
-
-  const dispatch = createEventDispatcher();
-
-  function createRoom() {
-    dispatch("create");
-  }
-
-  function joinRoom() {
-    dispatch("join");
-  }
+  import { push } from "svelte-spa-router";
 </script>
 
-<main>
-  <h1>QuizEVE!</h1>
+<div class="page">
+  <div class="card">
+    <h1>Quiz Game</h1>
 
-  <div class="buttons">
-    <button on:click={createRoom}>Create Room</button>
-    <button on:click={joinRoom}>Join Room</button>
+    <button on:click={() => push("/create")}>
+      Create Room
+    </button>
+
+    <button class="secondary" on:click={() => push("/join")}>
+      Join Room
+    </button>
   </div>
-</main>
+</div>
 
 <style>
-  main {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    background: #0b1c2d;
-    font-family: Arial, sans-serif;
-  }
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e6f0fa;
+}
 
-  h1 {
-    color: #ffd700;
-    margin-bottom: 40px;
-    font-size: 48px;
-  }
+.card {
+  background: white;
+  padding: 32px;
+  border-radius: 14px;
+  width: 340px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
 
-  .buttons {
-    display: flex;
-    gap: 20px;
-  }
+button {
+  width: 100%;
+  padding: 12px;
+  margin-top: 14px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  background: #5fa8ff;
+  color: white;
+}
 
-  button {
-    font-size: 20px;
-    padding: 15px 40px;
-    border-radius: 8px;
-    border: none;
-    cursor: pointer;
-  }
-
-  button:first-child {
-    background: #1e90ff;
-    color: white;
-  }
-
-  button:last-child {
-    background: #32cd32;
-    color: white;
-  }
+.secondary {
+  background: #9bc4f7;
+}
 </style>

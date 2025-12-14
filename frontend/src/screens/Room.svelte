@@ -1,37 +1,154 @@
 <script>
   import { onMount, onDestroy } from "svelte";
+  import io from "socket.io-client";
 
-  export let roomCode;
-  export let socket;
-  export let player;
+  export let params;
+  const roomCode = params.roomCode;
 
+  const username = localStorage.getItem("username"); // still needed for joining
+
+  let socket;
   let players = [];
+  let pressedBy = [];
+  let isHost = false;
 
   onMount(() => {
-    if (!socket) return;
+    if (!username) {
+      alert("Enter a name first");
+      return;
+    }
+
+    socket = io("http://localhost:5000");
+
+    socket.emit("join_room", { room: roomCode, username: username, is_spectator: localStorage.getItem("isSpectator") === "true" });
 
     socket.on("room_update", (data) => {
       players = data.players;
+
+      // Update host flag based on server
+      const me = players.find(p => p.name === username);
+      isHost = me?.is_host ?? false;
     });
 
-    socket.on("error", (msg) => alert(msg));
+    socket.on("button_pressed", (data) => {
+      if (!pressedBy.includes(data.name)) {
+        pressedBy = [...pressedBy, data.name];
+      }
+    });
+
+    socket.on("reset_presses", () => {
+      pressedBy = [];
+    });
   });
 
   onDestroy(() => {
-    if (!socket) return;
-    socket.off("room_update");
-    socket.off("error");
+    socket?.disconnect();
   });
+
+  function pressButton() {
+    socket.emit("press_button", { room: roomCode });
+  }
+
+  function resetPresses() {
+    socket.emit("reset_presses", { room: roomCode, username });
+  }
 </script>
 
-<h2>Room {roomCode}</h2>
+<div class="page">
+  <div class="card">
+    <h2>Room {roomCode}</h2>
 
-<h3>Players in Room:</h3>
-<ul>
-  {#each players as p}
-    <li>
-      <span>{p.icon} </span>
-      <span>{p.name}</span>
-    </li>
-  {/each}
-</ul>
+    <h3>Players</h3>
+    <ul>
+      {#each players as p}
+        <li>{p.name} {p.is_host ? "(host)" : ""}</li>
+      {/each}
+    </ul>
+
+    <button on:click={pressButton}>Press</button>
+
+    {#if pressedBy.length}
+      <h3>Pressed by</h3>
+      <ul>
+        {#each pressedBy as name}
+          <li>{name}</li>
+        {/each}
+      </ul>
+    {/if}
+
+    {#if isHost}
+      <h3>Host Controls</h3>
+      <button on:click={resetPresses}>Reset Presses</button>
+      <!-- add more host-only buttons here -->
+    {/if}
+  </div>
+</div>
+
+<div class="page">
+  <div class="card">
+    <h2>Room {roomCode}</h2>
+
+    <ul>
+      {#each players as p}
+        <li>{p.name}</li>
+      {/each}
+    </ul>
+
+    <button on:click={pressButton}>
+      Press
+    </button>
+     {#if pressedBy.length}
+      <h3>Pressed by</h3>
+      <ul>
+        {#each pressedBy as name}
+          <li>{name}</li>
+        {/each}
+      </ul>
+    {/if}
+    {#if isHost}
+      <h3>Host Controls</h3>
+      <button on:click={resetPresses}>Reset Presses</button>
+    {/if}
+  </div>
+</div>
+<style>
+.page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e6f0fa;
+}
+
+.card {
+  background: white;
+  padding: 28px;
+  border-radius: 14px;
+  width: 360px;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+li {
+  padding: 8px;
+  margin-bottom: 6px;
+  background: #f1f6fd;
+  border-radius: 6px;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #5fa8ff;
+  color: white;
+  font-size: 16px;
+}
+</style>
