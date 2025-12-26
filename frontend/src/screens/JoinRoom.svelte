@@ -3,7 +3,7 @@
     let roomCode = "";
     let username = "";
     let icon = "🐱";
-    let sound = "meow";
+    let sound = "fart";
 
     function join() {
         if (!roomCode) return alert("Enter room code");
@@ -31,10 +31,11 @@
 
     <label>Sound:</label>
     <select bind:value={sound}>
-      <option>meow</option>
-      <option>woof</option>
-      <option>croak</option>
-      <option>hiss</option>
+      <option>fart</option>
+      <option>wow</option>
+      <option>mario</option>
+      <option>punch</option>
+      <option>wrong</option>
     </select>
 
     <button on:click={join}>

@@ -83,6 +83,7 @@ def handle_press(data):
     # only first player can buzz in
     if not room_data["current_buzz"]:
         room_data["current_buzz"] = username
+        emit("button_pressed", {"name": username}, room=room)
         emit("player_buzzed", {"name": username}, room=room)
     else:
         cur_buzz = room_data["current_buzz"]

@@ -46,13 +46,13 @@
     });
 
     socket.on("button_pressed", (data) => {
-        console.log(players)
+        console.log("button pressed")
       if (!pressedBy.includes(data.name)) {
         pressedBy = [...pressedBy, data.name];
       }
         const player = players.find(p => p.name === data.name);
         if (player?.sound) {
-            const audio = new Audio(`/sounds/${player.sound}.mp3`);
+            const audio = new Audio(`/sounds/${player.sound}.wav`);
             audio.play();
         }
     });
