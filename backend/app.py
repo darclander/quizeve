@@ -45,6 +45,7 @@ def handle_join(data):
     username = data["username"]
     icon = data.get("icon", "")
     sound = data.get("sound", "")
+    score = data.get("score", 0)
     is_host = data.get("is_host", False)
     is_spectator = data.get("is_spectator", False)
 
@@ -64,7 +65,7 @@ def handle_join(data):
 
     # Add player if not already in the room
     if username not in [p["name"] for p in rooms[room]["players"]]:
-        player = {"name": username, "icon": icon, "sound": sound, "is_host": is_host}
+        player = {"name": username, "icon": icon, "sound": sound, "is_host": is_host, "score": 0}
         rooms[room]["players"].append(player)
         if is_host and rooms[room]["host"] is None:
             rooms[room]["host"] = username
@@ -92,7 +93,7 @@ def buzz_result(data):
 
     player = next((p for p in room_data["players"] if p["name"] == room_data["current_buzz"]), None)
     if player and result == "correct":
-        player["score"] += 1  # award point
+        player["score"] += 100  # award point
 
     room_data["current_buzz"] = None
     room_data["pressed_players"] = []  # reset for next question
@@ -135,9 +136,6 @@ def handle_reveal_question(data):
     # broadcast the revealed question to all players
     question_text = rooms[room]["config"][stage]["categories"][category][value]
     emit("question_revealed", {"stage": stage, "category": category, "value": value, "text": question_text}, room=room)
-
-
-
 
 
 

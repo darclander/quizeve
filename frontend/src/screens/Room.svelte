@@ -73,8 +73,6 @@
 
     let currentBuzz = null;
 
-
-
     function handleBuzzResult(result) {
         socket.emit("buzz_result", { room: roomCode, result });
         currentBuzz = null;
@@ -110,6 +108,7 @@
 </script>
 
 <header class="players-bar">
+  <!-- Players (evenly spaced) -->
   {#each players as p, i}
     <div 
       class="player {currentBuzz === p.name ? 'active' : ''}"
@@ -121,66 +120,77 @@
       <div class="score">score: {p.score}</div>
     </div>
   {/each}
+
+  <!-- Room code in top-right corner -->
+  <div class="room-code">
+    {roomCode}
+  </div>
 </header>
 
 
+
 <div class="page">
-
-
-
+  {#if !isHost}
   <div class="card">
-    <h2>Room {roomCode}</h2>
-
-    <ul>
-      {#each players as p}
-        <li>{p.name}</li>
-      {/each}
-    </ul>
-
-    <button on:click={pressButton}>
+    <button class="press-button" on:click={pressButton}>
       Press
     </button>
-
-    {#if isHost}
-      {#if currentBuzz}
-          <!-- Full-screen display of buzzed player -->
-          <div class="buzz-screen">
-          <h1>{currentBuzz} buzzed in!</h1>
-          <button on:click={() => handleBuzzResult("correct")}>Correct</button>
-          <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
-          </div>
-      {/if}
-    {/if}
-
   </div>
-  <!-- <aside class="players">
-      <h3>Players</h3>
+  {/if}
 
-      {#each players as p}
-        <div class="player {currentBuzz === p.name ? 'active' : ''}">
-          <span class="icon">{p.icon}</span>
-          <span class="name">{p.name}</span>
-          <span class="score">{p.score}</span>
-        </div>
-      {/each}
-    </aside> -->
-</div>
-
-
-
-<div class="board">
+  {#if isHost}
+    {#if currentBuzz}
+      <!-- Full-screen display of buzzed player -->
+      <div class="buzz-screen">
+      <h1>{currentBuzz} buzzed in!</h1>
+      <button on:click={() => handleBuzzResult("correct")}>Correct</button>
+      <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
+      </div>
+    {/if}
+  {/if}
+  
+  <div class="board">
   {#each Object.keys(config) as stage}
-    <h3>{stage}</h3>
-    {#each Object.keys(config[stage].categories) as category}
-      <h4>{category}</h4>
-        {#each Object.keys(config[stage].categories[category]) as value}
-        <button on:click={() => isHost && revealQuestion(stage, category, value)}>
-            {revealed[`${stage}:${category}:${value}`] ? revealed[`${stage}:${category}:${value}`] : value}
-        </button>
+    <div class="stage">
+      <div class="stage-title">{stage}</div>
+
+      <div class="categories">
+        {#each Object.keys(config[stage].categories) as category}
+          <div class="category-column">
+            <div class="category-title">{category}</div>
+
+            {#each Object.keys(config[stage].categories[category]) as value}
+              <button
+                class="question {revealed[`${stage}:${category}:${value}`] ? 'revealed' : ''}"
+                on:click={() => isHost && revealQuestion(stage, category, value)}
+              >
+                {revealed[`${stage}:${category}:${value}`] 
+                  ? revealed[`${stage}:${category}:${value}`] 
+                  : value}
+              </button>
+            {/each}
+          </div>
         {/each}
-    {/each}
+      </div>
+    </div>
   {/each}
 </div>
+
+
+  {#if isHost}
+    <div class="host-controls">
+      <button on:click={() => document.getElementById("configFile").click()}>
+        Load Configuration
+      </button>
+      <input type="file" id="configFile" accept=".json" on:change={loadConfig} style="display:none"/>
+    </div>
+  {/if}
+
+</div>
+
+
+
+
 
 
 <style>
@@ -210,12 +220,87 @@
   color:#5fa8ff;
   cursor:pointer;
 }
+
+/* BOARD */
 .board {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 10px;
-  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px; /* space between stages */
+  margin: 20px auto;
+  max-width: 1400px;
 }
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.stage-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.categories {
+  display: flex;
+  justify-content: center;
+  gap: 10px; /* space between category columns */
+}
+
+.category-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.category-title {
+  background-color: #1f2937;
+  color: white;
+  font-weight: bold;
+  padding: 12px;
+  border-radius: 6px 6px 0 0;
+  width: 180px; /* wider to match bigger buttons */
+  text-align: center;
+  margin-bottom: 8px;
+}
+
+.question {
+  width: 180px;   /* bigger width */
+  height: 120px;  /* taller buttons */
+  margin-bottom: 10px;
+  border: none;
+  border-radius: 8px;
+  background-color: #1e40af;
+  color: white;
+  font-weight: bold;
+  font-size: 1.0rem; /* larger font */
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.question:hover {
+  background-color: #2563eb;
+  transform: scale(1.05);
+}
+
+.question:active {
+  background-color: #1d4ed8;
+  transform: scale(0.95);
+}
+
+.question.revealed {
+  background-color: #facc15;
+  color: black;
+}
+
+
+
+/***/
 
 button {
   padding: 12px;
@@ -241,12 +326,15 @@ button:disabled {
 }
 
 .card {
-  background: white;
+  /* background: white; */
   padding: 28px;
   border-radius: 14px;
+  display: flex;
+  align-items: center;       /* vertical centering */
+  justify-content: center;   /* horizontal centering */
   width: 360px;
   text-align: center;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  /* box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); */
 }
 
 ul {
@@ -279,7 +367,7 @@ button {
   width: 100%;
   height: 4rem;
   border-bottom: 1px solid #ddd;
-  background: #fafafa;
+  background: #FEFEFE;
 
   position: sticky;
   top: 0;
@@ -293,7 +381,7 @@ button {
   text-align: center;
   padding: 2px 6px;
   border-radius: 6px;
-  background: white;
+  /* background: white; */
 }
 
 .player.active {
@@ -320,6 +408,44 @@ button {
   color: #333;
 }
 
+.room-code {
+  position: absolute;
+  top: 50%;
+  right: 1%;
+  transform: translateY(-50%);
+  font-weight: bold;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+/* BUTTON */
+.press-button {
+  width: 120px;          /* diameter */
+  height: 120px;         /* diameter */
+  border-radius: 50%;    /* makes it a circle */
+  background-color: #1e40af; /* blue */
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: transform 0.1s, background-color 0.2s;
+}
+
+.press-button:hover {
+  background-color: #2563eb; /* slightly brighter on hover */
+  transform: scale(1.05);
+}
+
+.press-button:active {
+  background-color: #1d4ed8;
+  transform: scale(0.95);
+}
 
 
 </style>
