@@ -1,6 +1,7 @@
 <script>
     import { onMount, onDestroy } from "svelte";
     import io from "socket.io-client";
+    import { SOCKET_URL } from "../config.js";
 
     export let params;
     const roomCode = params.roomCode;
@@ -22,7 +23,9 @@
       return;
     }
 
-    socket = io("http://192.168.1.91:5000");
+  const socket = io(SOCKET_URL, {
+    transports: ["websocket"]
+  });
 
     socket.emit("join_room", { room: roomCode,
                                 username: username, 

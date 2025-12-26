@@ -9,6 +9,14 @@ CORS(app)
 app.config["SECRET_KEY"] = "secret"
 socketio = SocketIO(app, cors_allowed_origins="*")
 
+import json
+
+with open(".config.json") as f:
+    CONFIG = json.load(f)
+
+HOST = "0.0.0.0"
+PORT = CONFIG.get("SERVER_PORT", 5000)
+
 # In-memory storage
 rooms = {}
 socket_to_player = {}
@@ -20,6 +28,7 @@ def generate_room_code():
 @app.route("/", defaults={"path": ""})
 @app.route("/<path:path>")
 def serve_spa(path):
+    print(f"[SERVE SPA] Serving path: /{path} from {request.remote_addr}")
     return send_from_directory(app.static_folder, "index.html")
 
 # Create room API
@@ -183,8 +192,6 @@ def handle_reveal_question(data):
         room=room
     )
 
-
-
 if __name__ == "__main__":
-    socketio.run(app, host="0.0.0.0", port=5000, debug=True)
+    socketio.run(app, host="0.0.0.0", port=PORT, debug=True)
 

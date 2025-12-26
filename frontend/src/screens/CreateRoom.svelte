@@ -1,12 +1,13 @@
 <script>
     import { push } from "svelte-spa-router";
+    import { SOCKET_URL } from "../config.js";
     let username = "";
     let roomCode = "";
 
     async function createRoom() {
         if (!username) return alert("Enter your name");
 
-        const res = await fetch("http://192.168.1.91:5000/create-room", { method: "POST" });
+        const res = await fetch(`${SOCKET_URL}/create-room`, { method: "POST" });
         const data = await res.json();
         roomCode = data.room_code;
 
