@@ -78,12 +78,22 @@ def handle_press(data):
     room = data["room"]
     username = data["username"]
     room_data = rooms[room]
-    print(room_data)
+    # print(room_data)
 
     # only first player can buzz in
     if not room_data["current_buzz"]:
         room_data["current_buzz"] = username
         emit("player_buzzed", {"name": username}, room=room)
+    else:
+        cur_buzz = room_data["current_buzz"]
+        print(f"Cannot buzz... {cur_buzz} already buzzed!")
+
+
+def reset_buzz(room_data):
+    print("Resetting room data for buzz")
+    room_data["current_buzz"] = None
+    room_data["pressed_players"] = []
+    room_data["current_question"] = None  # question has been resolved
 
 @socketio.on("buzz_result")
 def buzz_result(data):
@@ -91,13 +101,24 @@ def buzz_result(data):
     result = data["result"]
     room_data = rooms[room]
 
-    player = next((p for p in room_data["players"] if p["name"] == room_data["current_buzz"]), None)
+    current_question = room_data.get("current_question")
+    if not current_question:
+        reset_buzz(room_data)
+        return  # no active question
+
+    player_name = room_data.get("current_buzz")
+    player = next((p for p in room_data["players"] if p["name"] == player_name), None)
+
     if player and result == "correct":
-        player["score"] += 100  # award point
+        # Award points equal to the value of the question
+        player["score"] += current_question.get("value", 0)
+    if player and result == "wrong":
+        player["score"] -= current_question.get("value", 0)
 
-    room_data["current_buzz"] = None
-    room_data["pressed_players"] = []  # reset for next question
+    # Reset current buzz and pressed players
+    reset_buzz(room_data)
 
+    # Broadcast results
     emit("buzz_result", {"result": result, "player": player}, room=room)
     emit("room_update", room_data, room=room)
 
@@ -130,12 +151,36 @@ def handle_reveal_question(data):
     category = data["category"]
     value = data["value"]
 
+    # Compose unique key
     key = f"{stage}:{category}:{value}"
+
+    # Mark question as revealed
+    if "revealed" not in rooms[room]:
+        rooms[room]["revealed"] = {}
     rooms[room]["revealed"][key] = True
 
-    # broadcast the revealed question to all players
+    # Set the current active question in the room
+    rooms[room]["current_question"] = {
+        "stage": stage,
+        "category": category,
+        "value": int(value),  # score value
+        "key": key,
+        "answered_by": None  # who buzzed in first
+    }
+
+    # Broadcast the revealed question to all players
     question_text = rooms[room]["config"][stage]["categories"][category][value]
-    emit("question_revealed", {"stage": stage, "category": category, "value": value, "text": question_text}, room=room)
+    emit(
+        "question_revealed",
+        {
+            "stage": stage,
+            "category": category,
+            "value": value,
+            "text": question_text,
+            "can_buzz": True
+        },
+        room=room
+    )
 
 
 

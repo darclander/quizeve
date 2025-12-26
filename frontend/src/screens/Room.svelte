@@ -63,15 +63,27 @@
 
     socket.on("question_revealed", (data) => {
       const key = `${data.stage}:${data.category}:${data.value}`;
+      currentQuestion = {
+        stage: data.stage,
+        category: data.category,
+        value: parseInt(data.value),
+        key
+      };
       revealed[key] = data.text;
     });
     
     socket.on("player_buzzed", (data) => {
         currentBuzz = data.name;
     });
+
+    socket.on("buzz_result", () => {
+      // Reset after host marks correct/wrong
+      currentQuestion = null;
+    });
   });
 
     let currentBuzz = null;
+    let currentQuestion = null;
 
     function handleBuzzResult(result) {
         socket.emit("buzz_result", { room: roomCode, result });
@@ -110,9 +122,8 @@
 <header class="players-bar">
   <!-- Players (evenly spaced) -->
   {#each players as p, i}
-    <div 
-      class="player {currentBuzz === p.name ? 'active' : ''}"
-      style="left: {(players.length === 1 ? 50 : (i / (players.length - 1)) * 100)}%;">
+    <div
+      class="player {currentBuzz === p.name ? 'active' : ''}">
       <div class="icon-name">
         <span class="icon">{p.icon}</span>
         <span class="name">{p.name}</span>
@@ -127,56 +138,58 @@
   </div>
 </header>
 
-
-
 <div class="page">
   {#if !isHost}
-  <div class="card">
-    <button class="press-button" on:click={pressButton}>
-      Press
-    </button>
-  </div>
+    <div class="card">
+  <button
+    class="press-button {currentQuestion ? '' : 'disabled'}"
+    on:click={pressButton}
+    disabled={!currentQuestion}
+  >
+    Press
+  </button>
+</div>
   {/if}
 
-  {#if isHost}
-    {#if currentBuzz}
-      <!-- Full-screen display of buzzed player -->
-      <div class="buzz-screen">
+  {#if isHost && currentBuzz}
+    <!-- Full-screen display of buzzed player -->
+    <div class="buzz-screen">
       <h1>{currentBuzz} buzzed in!</h1>
       <button on:click={() => handleBuzzResult("correct")}>Correct</button>
       <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
-      </div>
-    {/if}
+    </div>
   {/if}
   
+  {#if isHost}
   <div class="board">
-  {#each Object.keys(config) as stage}
-    <div class="stage">
-      <div class="stage-title">{stage}</div>
+    {#each Object.keys(config) as stage}
+      <div class="stage">
+        <div class="stage-title">{stage}</div>
 
-      <div class="categories">
-        {#each Object.keys(config[stage].categories) as category}
-          <div class="category-column">
-            <div class="category-title">{category}</div>
+        <div class="categories">
+          {#each Object.keys(config[stage].categories) as category}
+            <div class="category-column">
+              <div class="category-title">{category}</div>
 
-            {#each Object.keys(config[stage].categories[category]) as value}
-              <button
-                class="question {revealed[`${stage}:${category}:${value}`] ? 'revealed' : ''}"
-                on:click={() => isHost && revealQuestion(stage, category, value)}
-              >
-                {revealed[`${stage}:${category}:${value}`] 
-                  ? revealed[`${stage}:${category}:${value}`] 
-                  : value}
-              </button>
-            {/each}
-          </div>
-        {/each}
+              {#each Object.keys(config[stage].categories[category]) as value}
+                <button
+                  class="question {revealed[`${stage}:${category}:${value}`] ? 'revealed' : ''}"
+                  on:click={() => isHost && revealQuestion(stage, category, value)}
+                >
+                  {revealed[`${stage}:${category}:${value}`] 
+                    ? revealed[`${stage}:${category}:${value}`] 
+                    : value}
+                </button>
+              {/each}
+            </div>
+          {/each}
+        </div>
       </div>
-    </div>
-  {/each}
-</div>
+    {/each}
+  </div>
+  {/if}
 
-
+  <!-- HOST CONTROLS AT THE BOTTOM -->
   {#if isHost}
     <div class="host-controls">
       <button on:click={() => document.getElementById("configFile").click()}>
@@ -185,12 +198,7 @@
       <input type="file" id="configFile" accept=".json" on:change={loadConfig} style="display:none"/>
     </div>
   {/if}
-
 </div>
-
-
-
-
 
 
 <style>
@@ -267,7 +275,7 @@
 }
 
 .question {
-  width: 180px;   /* bigger width */
+  width: 210px;   /* bigger width */
   height: 120px;  /* taller buttons */
   margin-bottom: 10px;
   border: none;
@@ -320,10 +328,12 @@ button:disabled {
 .page {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   background: #e6f0fa;
 }
+
 
 .card {
   /* background: white; */
@@ -364,87 +374,76 @@ button {
 
 .players-bar {
   position: relative;
-  width: 100%;
-  height: 4rem;
-  border-bottom: 1px solid #ddd;
-  background: #FEFEFE;
-
-  position: sticky;
-  top: 0;
-  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* or space-between if you want them spread out */
+  padding: 1%; /* add padding inside the bar */
+  background-color: #f3f4f6; /* optional: light background */
+  
 }
 
 .player {
-  position: absolute;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  padding: 2px 6px;
-  border-radius: 6px;
-  /* background: white; */
+  padding: 1%; /* padding around each player */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: 10px; /* optional extra spacing between players */
 }
 
 .player.active {
-  background-color: #ffeeba;
+  border: 2px solid #f59e0b; /* highlight active player */
+  border-radius: 6px;
 }
 
 .icon-name {
   display: flex;
   align-items: center;
   gap: 4px; /* space between icon and name */
-  justify-content: center;
-}
-
-.icon {
-  font-size: 1.5rem;
-}
-
-.name {
-  font-weight: 500;
 }
 
 .score {
   font-size: 0.9rem;
-  color: #333;
+  margin-top: 2px;
 }
 
 .room-code {
   position: absolute;
+  right: 1%; /* top-right corner */
   top: 50%;
-  right: 1%;
   transform: translateY(-50%);
   font-weight: bold;
-  padding: 4px 8px;
-  border-radius: 6px;
 }
+
 
 /* BUTTON */
 .press-button {
-  width: 120px;          /* diameter */
-  height: 120px;         /* diameter */
-  border-radius: 50%;    /* makes it a circle */
-  background-color: #1e40af; /* blue */
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-color: #ef4444; /* active color (red) */
   color: white;
   font-size: 1.5rem;
   font-weight: bold;
-  border: none;
   cursor: pointer;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   transition: transform 0.1s, background-color 0.2s;
 }
 
-.press-button:hover {
-  background-color: #2563eb; /* slightly brighter on hover */
+.press-button:hover:enabled {
   transform: scale(1.05);
+  background-color: #f87171; /* lighter red on hover */
 }
 
-.press-button:active {
-  background-color: #1d4ed8;
+.press-button:active:enabled {
   transform: scale(0.95);
+  background-color: #dc2626; /* darker red on click */
+}
+
+.press-button.disabled {
+  background-color: #9ca3af; /* gray */
+  cursor: not-allowed;
 }
 
 
