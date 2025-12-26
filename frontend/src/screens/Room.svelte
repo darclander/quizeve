@@ -22,7 +22,7 @@
       return;
     }
 
-    socket = io("http://192.168.1.156:5000");
+    socket = io("http://192.168.1.91:5000");
 
     socket.emit("join_room", { room: roomCode,
                                 username: username, 
@@ -109,47 +109,6 @@
   }
 </script>
 
-<div class="page">
-  <div class="card">
-    <h2>Room {roomCode}</h2>
-
-    <h3>Players</h3>
-    <ul>
-      {#each players as p}
-        <span>{p.icon}</span> <strong>{p.name}</strong> ({p.sound}) {p.is_host ? "(host)" : ""}
-      {/each}
-    </ul>
-
-    {#if !isHost && !localStorage.getItem("isSpectator")}
-        <button on:click={pressButton} disabled={pressedPlayers.includes(username) || currentBuzz}>Press!</button>
-    {/if}
-
-    {#if pressedBy.length}
-      <h3>Pressed by</h3>
-      <ul>
-        {#each pressedBy as name}
-          <li>{name}</li>
-        {/each}
-      </ul>
-    {/if}
-
-    {#if isHost}
-        {#if currentBuzz}
-            <!-- Full-screen display of buzzed player -->
-            <div class="buzz-screen">
-            <h1>{currentBuzz} buzzed in!</h1>
-            <button on:click={() => handleBuzzResult("correct")}>Correct</button>
-            <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
-            </div>
-        {/if}
-    {/if}
-
-    {#if isHost}
-      <h3>Host Controls</h3>
-      <button on:click={resetPresses}>Reset Presses</button>
-    {/if}
-  </div>
-</div>
 
 <div class="page">
   <div class="card">
@@ -177,6 +136,16 @@
       <button on:click={resetPresses}>Reset Presses</button>
       <input type="file" on:change={loadConfig} />
     {/if}
+    {#if isHost}
+  {#if currentBuzz}
+      <!-- Full-screen display of buzzed player -->
+      <div class="buzz-screen">
+      <h1>{currentBuzz} buzzed in!</h1>
+      <button on:click={() => handleBuzzResult("correct")}>Correct</button>
+      <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
+      </div>
+  {/if}
+{/if}
 
   </div>
 </div>

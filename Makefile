@@ -1,13 +1,13 @@
 
 
 build:
-	powershell -Command "cd frontend; npm run build"
+	cd frontend && npm run build
 	rm -rf ./backend/static/
 	cp -r ./frontend/public/ ./backend/static/
 	cp -r ./sounds/ ./backend/static/
 
 run:
-	python ./backend/app.py
+	python3 ./backend/app.py
 
 all: build run
 
