@@ -109,8 +109,25 @@
   }
 </script>
 
+<header class="players-bar">
+  {#each players as p, i}
+    <div 
+      class="player {currentBuzz === p.name ? 'active' : ''}"
+      style="left: {(players.length === 1 ? 50 : (i / (players.length - 1)) * 100)}%;">
+      <div class="icon-name">
+        <span class="icon">{p.icon}</span>
+        <span class="name">{p.name}</span>
+      </div>
+      <div class="score">score: {p.score}</div>
+    </div>
+  {/each}
+</header>
+
 
 <div class="page">
+
+
+
   <div class="card">
     <h2>Room {roomCode}</h2>
 
@@ -123,31 +140,30 @@
     <button on:click={pressButton}>
       Press
     </button>
-     {#if pressedBy.length}
-      <h3>Pressed by</h3>
-      <ul>
-        {#each pressedBy as name}
-          <li>{name}</li>
-        {/each}
-      </ul>
-    {/if}
+
     {#if isHost}
-      <h3>Host Controls</h3>
-      <button on:click={resetPresses}>Reset Presses</button>
-      <input type="file" on:change={loadConfig} />
+      {#if currentBuzz}
+          <!-- Full-screen display of buzzed player -->
+          <div class="buzz-screen">
+          <h1>{currentBuzz} buzzed in!</h1>
+          <button on:click={() => handleBuzzResult("correct")}>Correct</button>
+          <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
+          </div>
+      {/if}
     {/if}
-    {#if isHost}
-  {#if currentBuzz}
-      <!-- Full-screen display of buzzed player -->
-      <div class="buzz-screen">
-      <h1>{currentBuzz} buzzed in!</h1>
-      <button on:click={() => handleBuzzResult("correct")}>Correct</button>
-      <button on:click={() => handleBuzzResult("wrong")}>Wrong</button>
-      </div>
-  {/if}
-{/if}
 
   </div>
+  <!-- <aside class="players">
+      <h3>Players</h3>
+
+      {#each players as p}
+        <div class="player {currentBuzz === p.name ? 'active' : ''}">
+          <span class="icon">{p.icon}</span>
+          <span class="name">{p.name}</span>
+          <span class="score">{p.score}</span>
+        </div>
+      {/each}
+    </aside> -->
 </div>
 
 
@@ -181,8 +197,9 @@
   align-items: center;
   color:white;
   font-size: 3rem;
-  z-index: 1000;
+  z-index: 49;
 }
+
 .buzz-screen button {
   margin-top: 20px;
   padding: 16px 32px;
@@ -254,4 +271,55 @@ button {
   color: white;
   font-size: 16px;
 }
+
+/* PLAYERS */
+
+.players-bar {
+  position: relative;
+  width: 100%;
+  height: 4rem;
+  border-bottom: 1px solid #ddd;
+  background: #fafafa;
+
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.player {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: white;
+}
+
+.player.active {
+  background-color: #ffeeba;
+}
+
+.icon-name {
+  display: flex;
+  align-items: center;
+  gap: 4px; /* space between icon and name */
+  justify-content: center;
+}
+
+.icon {
+  font-size: 1.5rem;
+}
+
+.name {
+  font-weight: 500;
+}
+
+.score {
+  font-size: 0.9rem;
+  color: #333;
+}
+
+
+
 </style>
