@@ -1,6 +1,6 @@
 
 export const CONFIG = {
-  SERVER_IP: "192.168.1.169",
+  SERVER_IP: "192.168.1.91",
   SERVER_PORT: 5000
 };
 
