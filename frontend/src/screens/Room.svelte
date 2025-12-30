@@ -349,7 +349,7 @@
 }
 
 .question {
-  width: 210px;   /* bigger width */
+  width: 350px;   /* bigger width */
   height: 120px;  /* taller buttons */
   margin-bottom: 10px;
   border: none;
