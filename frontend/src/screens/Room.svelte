@@ -39,6 +39,8 @@
 
     socket.on("room_update", (data) => {
       players = data.players;
+      config = data.config;
+      revealed = data.revealed;
 
       // Update host flag based on server
       const me = players.find(p => p.name === username);
@@ -176,12 +178,13 @@
                 <button
                   class="question {revealed[`${stage}:${category}:${value}`] ? 'revealed' : ''}"
                   on:click={() => isHost && revealQuestion(stage, category, value)}
-                >
+                  disabled={revealed[`${stage}:${category}:${value}`]}>
                   {revealed[`${stage}:${category}:${value}`] 
-                    ? revealed[`${stage}:${category}:${value}`] 
+                    ? config[stage].categories[category][value]
                     : value}
                 </button>
               {/each}
+
             </div>
           {/each}
         </div>

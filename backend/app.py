@@ -73,7 +73,6 @@ def handle_join(data):
             rooms[room]["host"] = username
 
     emit("room_update", rooms[room], room=room)
-    emit("config_loaded", config, room=room)
 
 @socketio.on("press_button")
 def handle_press(data):
