@@ -15,6 +15,9 @@
     let players = [];
     let pressedBy = [];
     let isHost = false;
+    $: hasAttempted = currentQuestion?.attempted_players?.includes(username) ?? false;
+    let question_text = "";
+    
 
   onMount(() => {
     if (!username) {
@@ -41,6 +44,8 @@
       players = data.players;
       config = data.config;
       revealed = data.revealed;
+      currentQuestion = data.current_question;
+      console.log(data);
 
       // Update host flag based on server
       const me = players.find(p => p.name === username);
@@ -64,6 +69,7 @@
     });
 
     socket.on("question_revealed", (data) => {
+      console.log("question_revealed")
       const key = `${data.stage}:${data.category}:${data.value}`;
       currentQuestion = {
         stage: data.stage,
@@ -71,6 +77,7 @@
         value: parseInt(data.value),
         key
       };
+      question_text = data.text
       revealed[key] = data.text;
     });
     
@@ -78,19 +85,23 @@
         currentBuzz = data.name;
     });
 
-    socket.on("buzz_result", () => {
-      // Reset after host marks correct/wrong
-      currentQuestion = null;
+    socket.on("buzz_result", (data) => {
+      console.log(hasAttempted);
+      currentQuestion = data.current_question;
     });
   });
 
-    let currentBuzz = null;
-    let currentQuestion = null;
+  let currentBuzz = null;
+  let currentQuestion = null;
 
-    function handleBuzzResult(result) {
-        socket.emit("buzz_result", { room: roomCode, result });
-        currentBuzz = null;
-    }
+  function handleBuzzResult(result) {
+      socket.emit("buzz_result", { room: roomCode, result });
+      currentBuzz = null;
+  }
+
+  function closeQuestion() {
+    currentQuestion = null;
+  }
 
   function loadConfig(event) {
     const file = event.target.files[0];
@@ -145,12 +156,15 @@
   {#if !isHost}
     <div class="card">
   <button
-    class="press-button {currentQuestion ? '' : 'disabled'}"
+    class="press-button {currentQuestion ? null : 'disabled'}"
     on:click={pressButton}
-    disabled={!currentQuestion}
+    disabled={!currentQuestion || hasAttempted}
   >
     Press
   </button>
+  {#if hasAttempted}
+    <p class="info">You already attempted this question.</p>
+  {/if}
 </div>
   {/if}
 
@@ -202,8 +216,16 @@
       <input type="file" id="configFile" accept=".json" on:change={loadConfig} style="display:none"/>
     </div>
   {/if}
-</div>
 
+  {#if currentQuestion && isHost}
+    <div class="question-screen">
+        {question_text}
+        <button on:click={closeQuestion}>
+          Close question
+        </button>
+    </div>
+  {/if}
+</div>
 
 <style>
 .buzz-screen {
@@ -219,7 +241,7 @@
   align-items: center;
   color:white;
   font-size: 3rem;
-  z-index: 49;
+  z-index: 99;
 }
 
 .buzz-screen button {
@@ -230,6 +252,33 @@
   border-radius: 10px;
   background:white;
   color:#5fa8ff;
+  cursor:pointer;
+}
+
+.question-screen {
+  position: fixed;
+  top:0;
+  left:0;
+  width: 100%;
+  height: 100%;
+  background: #FFBF00;
+  display:flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color:white;
+  font-size: 3rem;
+  z-index: 49;
+}
+
+.question-screen button {
+  margin-top: 20px;
+  padding: 16px 32px;
+  font-size: 2rem;
+  border:none;
+  border-radius: 10px;
+  background:#36454F;
+  color:white;
   cursor:pointer;
 }
 

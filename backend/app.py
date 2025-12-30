@@ -80,7 +80,17 @@ def handle_press(data):
     room = data["room"]
     username = data["username"]
     room_data = rooms[room]
+    current_question = room_data.get("current_question")
     # print(room_data)
+
+    if not current_question:
+        return
+
+    if username in current_question["attempted_players"]:
+        emit("buzz_denied", {
+            "reason": "already_attempted"
+        }, room=request.sid)
+        return
 
     # only first player can buzz in
     if not room_data["current_buzz"]:
@@ -96,7 +106,7 @@ def reset_buzz(room_data):
     print("Resetting room data for buzz")
     room_data["current_buzz"] = None
     room_data["pressed_players"] = []
-    room_data["current_question"] = None  # question has been resolved
+    # room_data["current_question"] = None  # question has been resolved
 
 @socketio.on("buzz_result")
 def buzz_result(data):
@@ -115,13 +125,17 @@ def buzz_result(data):
     if player and result == "correct":
         # Award points equal to the value of the question
         player["score"] += current_question.get("value", 0)
+        room_data["current_question"] = None
+        print("data: ", room_data["current_question"])
     if player and result == "wrong":
         player["score"] -= current_question.get("value", 0)
+        current_question["attempted_players"].append(player["name"])
 
     # Reset current buzz and pressed players
     reset_buzz(room_data)
 
     # Broadcast results
+    print(room_data["current_question"])
     emit("buzz_result", {"result": result, "player": player}, room=room)
     emit("room_update", room_data, room=room)
 
@@ -166,9 +180,10 @@ def handle_reveal_question(data):
     rooms[room]["current_question"] = {
         "stage": stage,
         "category": category,
-        "value": int(value),  # score value
+        "value": int(value),
         "key": key,
-        "answered_by": None  # who buzzed in first
+        "answered_by": None,
+        "attempted_players": []
     }
 
     # Broadcast the revealed question to all players
