@@ -100,7 +100,7 @@
   }
 
   function closeQuestion() {
-    currentQuestion = null;
+    socket.emit("close_question", { room: roomCode });
   }
 
   function loadConfig(event) {
@@ -379,14 +379,15 @@ button:disabled {
 }
 
 .page {
-  min-height: 100vh;
+  min-height: 100svh; /* mobile-safe viewport */
   display: flex;
-  padding-top: 10vh; /* For PLAYERS */
   flex-direction: column;
   justify-content: center;
   align-items: center;
   background: #e6f0fa;
+  padding-top: clamp(60px, 8vw, 100px);
 }
+
 
 
 .card {
@@ -430,7 +431,7 @@ button {
   position: fixed;    /* always stays relative to the viewport */
   top: 0;             /* stick to top */
   left: 0;            /* align to left edge */
-  width: 95%;        /* stretch full width */
+  width: 100%;        /* stretch full width */
   display: flex;
   align-items: center;
   justify-content: flex-start; /* or space-between */
@@ -467,7 +468,7 @@ button {
 
 .room-code {
   position: absolute;
-  right: 1%; /* top-right corner */
+  right: 5%; /* top-right corner */
   top: 50%;
   transform: translateY(-50%);
   font-weight: bold;

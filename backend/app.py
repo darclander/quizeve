@@ -200,6 +200,22 @@ def handle_reveal_question(data):
         room=room
     )
 
+@socketio.on("close_question")
+def handle_close_question(data):
+    room = data["room"]
+
+    if room not in rooms:
+        return
+
+    # Clear current question for the room
+    rooms[room]["current_question"] = None
+    rooms[room]["current_buzz"] = None
+    rooms[room]["presses"] = []
+
+    print("closing question")
+
+    emit("room_update", rooms[room], room=room)
+
 
 
 if __name__ == "__main__":
