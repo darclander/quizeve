@@ -1,6 +1,7 @@
 <script>
     import { onMount, onDestroy } from "svelte";
     import io from "socket.io-client";
+    import { fly, scale, fade } from 'svelte/transition';
 
     export let params;
     const roomCode = params.roomCode;
@@ -45,6 +46,7 @@
       config = data.config;
       revealed = data.revealed;
       currentQuestion = data.current_question;
+      currentBuzz = data.current_buzz;
       console.log(data);
 
       // Update host flag based on server
@@ -155,17 +157,18 @@
 <div class="page">
   {#if !isHost}
     <div class="card">
-  <button
-    class="press-button {currentQuestion ? null : 'disabled'}"
-    on:click={pressButton}
-    disabled={!currentQuestion || hasAttempted}
-  >
-    Press
-  </button>
-  {#if hasAttempted}
-    <p class="info">You already attempted this question.</p>
-  {/if}
-</div>
+      <button
+        class="press-button {currentQuestion ? null : 'disabled'}"
+        on:click={pressButton}
+        disabled={!currentQuestion || hasAttempted}
+      >
+        Press
+      </button>
+      
+      {#if hasAttempted}
+        <p class="info">You already attempted this question.</p>
+      {/if}
+    </div>
   {/if}
 
   {#if isHost && currentBuzz}
@@ -218,7 +221,9 @@
   {/if}
 
   {#if currentQuestion && isHost}
-    <div class="question-screen">
+    <div class="question-screen"
+    transition:fly={{ y: -50, duration: 300 }}
+    >
         {question_text}
         <button on:click={closeQuestion}>
           Close question
@@ -228,6 +233,11 @@
 </div>
 
 <style>
+
+.host-controls button {
+  padding: 32px 64px;
+}
+
 .buzz-screen {
   position: fixed;
   top:0;
@@ -241,12 +251,12 @@
   align-items: center;
   color:white;
   font-size: 3rem;
-  z-index: 99;
+  z-index: 99999;
 }
 
 .buzz-screen button {
   margin-top: 20px;
-  padding: 16px 32px;
+  padding: 32px 64px;
   font-size: 2rem;
   border:none;
   border-radius: 10px;
@@ -257,36 +267,47 @@
 
 .question-screen {
   position: fixed;
-  top:0;
-  left:0;
-  width: 100%;
-  height: 100%;
-  background: #FFBF00;
-  display:flex;
+  top: 55%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90%;
+  height: 70%;
+  padding: 2rem;
+  background: #facc15;
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  color:white;
-  font-size: 3rem;
-  z-index: 49;
+  justify-content: center;
+  text-align: center;
+  color: black;
+  font-size: clamp(2rem, 8vw, 4.5rem);
+  z-index: 100;
+  opacity: 0.95;
 }
 
 .question-screen button {
+  width: 200px;
+  height: 200px;
+  font-size: 1.5rem;
+  border: none;
+  border-radius: 50%;
+  background: #1f2937;
+  color: white;
+  cursor: pointer;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 20px;
-  padding: 16px 32px;
-  font-size: 2rem;
-  border:none;
-  border-radius: 10px;
-  background:#36454F;
-  color:white;
-  cursor:pointer;
 }
 
 /* BOARD */
 .board {
   display: flex;
   flex-direction: column;
-  gap: 40px; /* space between stages */
+  gap: 40px;
   margin: 20px auto;
   max-width: 1400px;
 }
@@ -358,8 +379,6 @@
   background-color: #facc15;
   color: black;
 }
-
-
 
 /***/
 
