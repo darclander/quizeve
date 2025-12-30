@@ -50,7 +50,9 @@ def handle_join(data):
     is_spectator = data.get("is_spectator", False)
 
     if room not in rooms:
-        rooms[room] = {"players": [], "host": None, "presses": [], "current_buzz": None}
+        rooms[room] = {"players": [], "host": None, "presses": [], "current_buzz": None, "config": None}
+
+    config = rooms[room].get("config", None)
     
     # Determine if this user is the host
     if rooms[room]["host"] is None:
@@ -71,6 +73,7 @@ def handle_join(data):
             rooms[room]["host"] = username
 
     emit("room_update", rooms[room], room=room)
+    emit("config_loaded", config, room=room)
 
 @socketio.on("press_button")
 def handle_press(data):

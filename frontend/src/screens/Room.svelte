@@ -97,6 +97,7 @@
     const reader = new FileReader();
     reader.onload = () => {
       const json = JSON.parse(reader.result);
+      console.log(json);
       socket.emit("load_config", { room: roomCode, username, config: json });
     };
     reader.readAsText(file);
@@ -160,7 +161,7 @@
     </div>
   {/if}
   
-  {#if isHost}
+  {#if isHost && config}
   <div class="board">
     {#each Object.keys(config) as stage}
       <div class="stage">
@@ -328,6 +329,7 @@ button:disabled {
 .page {
   min-height: 100vh;
   display: flex;
+  padding-top: 10vh; /* For PLAYERS */
   flex-direction: column;
   justify-content: center;
   align-items: center;
@@ -340,8 +342,8 @@ button:disabled {
   padding: 28px;
   border-radius: 14px;
   display: flex;
-  align-items: center;       /* vertical centering */
-  justify-content: center;   /* horizontal centering */
+  align-items: center;
+  justify-content: center;
   width: 360px;
   text-align: center;
   /* box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); */
@@ -373,14 +375,19 @@ button {
 /* PLAYERS */
 
 .players-bar {
-  position: relative;
+  position: fixed;    /* always stays relative to the viewport */
+  top: 0;             /* stick to top */
+  left: 0;            /* align to left edge */
+  width: 95%;        /* stretch full width */
   display: flex;
   align-items: center;
-  justify-content: flex-start; /* or space-between if you want them spread out */
-  padding: 1%; /* add padding inside the bar */
-  background-color: #f3f4f6; /* optional: light background */
-  
+  justify-content: flex-start; /* or space-between */
+  padding: 1%;
+  background-color: #f3f4f6;
+  z-index: 1000;      /* stay above other content */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* optional shadow */
 }
+
 
 .player {
   padding: 1%; /* padding around each player */
