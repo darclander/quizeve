@@ -3,10 +3,10 @@
     "categories": {
       "Musik": {
         "100": "Vilken artist har gjort låten 'Barbie Girl'",
-        "200": "",
+        "200": "Vilket amerikanskt rockband hade på 1980-talet en hit med 'Eye of the Tiger'?",
         "300": "Vilken var den mest lyssnade låten (globalt) år 2025 på Spotify?",
-        "400": "",
-        "500": ""
+        "400": "Från förlovning med Orlando Bloom till att dejta Kanadas före detta premiärminister. Vilken annan omtalad resa gjorde Katy Perry under året?",
+        "500": "Ozzy Osbourne gick tyvärr bort i år... :/ Vad hade han för smeknamn"
       },
       "År 2025": {
         "100": "I januari svors Donald Trump in för andra gången som landets president. Vem kandiderade han mot i valet?",
@@ -25,34 +25,34 @@
       "Spel & Film": {
         "100": "Vilket spel fick GOTY 2025?",
         "200": "Vad är karaktären Elphabas efternamn i 'Wicked: For Good?'",
-        "300": "Filmen Hamnet följer William Shakespeare när han bearbetar sorgen efter att ha förlorat en familjemedlem. Vem var det som dog och inspirerade honom att skriva Hamlet?",
-        "400": "",
-        "500": ""
+        "300": "Under vilken månad kom Switch 2 åt i Sverige?",
+        "400": "Filmen Hamnet följer William Shakespeare när han bearbetar sorgen efter att ha förlorat en familjemedlem. Vem var det som dog och inspirerade honom att skriva Hamlet?",
+        "500": "Nintendo avslöjade sin kommande film 'The legend of Zelda' i Juli 2025 men vad heter skådespelaren för Link?"
       },
       "Random": {
         "100": "Vilken typisk 'frukt' är känd för att vara radioaktiv?",
-        "200": "Vilken är den vanligaste blodgruppen?",
+        "200": "Vad heter Obama i efternamn?",
         "300": "I vilken enhet uttrycks radioaktivitet?",
-        "400": "Vad kallas ett tal som hålls för att hedra någon som har gått bort?",
-        "500": "Harry Potter som vi alla älskar får (spoiler) i slutet en son. Vad är sonens fulla namn?"
+        "400": "Harry Potter som vi alla älskar får (spoiler) i slutet en son. Vad är sonens fulla namn?",
+        "500": "Vad kallas ett tal som hålls för att hedra någon som har gått bort?"
       }
     }
   },
   "Stage 2": {
     "categories": {
       "Musik": {
-        "200": "",
-        "400": "",
-        "600": "",
-        "800": "",
-        "1000": ""
+        "200": "Vilket album är det mest sålda genom tiderna?",
+        "400": "Vilken ABBA-låt blev faktiskt tvåa i Melodifestivalen innan bandet vann året därpå med 'Waterloo'?",
+        "600": "Sveriges vinnare av melodifestivalen var KAJ - vad står KAJ för?",
+        "800": "År 2025 är 18/50 låtar på Spotifys topplistor från en speciell typ av 'producent', vilken?",
+        "1000": "Vilken shakespeareansk karaktär namngav Taylor Swift en låt efter på sitt album 'The Life of a Showgirl'?"
       },
-      "": {
-        "200": "",
-        "400": "",
-        "600": "",
-        "800": "",
-        "1000": ""
+      "År 2025": {
+        "200": "Påve Franciskus dör och en ny påve väljs efter två dagars konklav. Vilken färg på rök steg ur skorstenen när valet var klart?",
+        "400": "Vita huset reagerade med ilska på årets första avsnitt av South Park, där Trump framställdes när han hade sex med Satan. Vem var det han senare var otrogen mot Satan med i 'Lincoln Bedroom'?",
+        "600": "Oxford University Press utnämner “Rage Bait” till årets engelska nyord 2025. Vad betyder termen?",
+        "800": "Trump svärs in som president för andra gången. Vilket nummer i ordningen av presidenter är han?",
+        "1000": "I november kom filmen Wicked: For Good. Andra delen av en filmserie baserad på en musikal som är baserad på en film som i sin tur är baserad på en bokserie. Men vem skrev boken Trollkarlen från Oz från 1900?"
       },
       "and this is poggers": {
         "200": "Även kallad Odens Dag.",
@@ -70,10 +70,10 @@
       },
       "Random": {
         "200": "Vad hette det projekt där de första kärnvapnen utvecklades under andra världskriget?",
-        "400": "",
-        "600": "",
-        "800": "",
-        "1000": ""
+        "400": "Vilket ord används för att beskriva termer som härmar ljud?",
+        "600": "Vilket land har en nationell sport som är att bära sin fru på ryggen?",
+        "800": "Vad gör pingviner ofta när de blir kära?",
+        "1000": "Vilken är den vanligaste blodgruppen?"
       }
     }
   }
