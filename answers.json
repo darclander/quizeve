@@ -1,9 +1,11 @@
-// Stage 1
+// === Stage 1 ===
 
 // Musik
     "Vilken artist har gjort låten 'Barbie Girl'": Aqua
-
+    "Vilket amerikanskt rockband hade på 1980-talet en hit med 'Eye of the Tiger'?": Survivor
     "Vilken var den mest lyssnade låten (globalt) år 2025 på Spotify?": Die with a Smile av Lady Gaga & Bruno Mars
+    "Från förlovning med Orlando Bloom till att dejta Kanadas före detta premiärminister. Vilken annan omtalad resa gjorde Katy Perry under året?": Rymden
+    "Ozzy Osbourne gick tyvärr bort i år... :/ Vad hade han för smeknamn": Prince of Darkness
 
 // År 2025
     "I januari svors Donald Trump in för andra gången som landets president. Vem kandiderade han mot i valet?": Kamala Harris
@@ -11,7 +13,6 @@
     "Vilket land vann eurovision 2025?": Österrike
     "Disneys Snövit hade nypremiär under 2025, men när släpptes originalet?": 1937
     "Folk var häpna att se att ett välkänt konstmuseum i Paris hade blivit rånat i oktober. Vad var egentligen det enkla lösenordet som museet använde för sitt övervakningssystem?": Louvre
-
 
 // Berg
     "Vilket är världens högsta berg?": Mount everest
@@ -23,16 +24,25 @@
 // Spel & film
     "Vilket spel fick GOTY 2025?": Expedition 33
     "Vad är karaktären Elphabas efternamn i 'Wicked: For Good?'": Thropp
+    "Under vilken månad kom Switch 2 åt i Sverige?": Juni (5 e)
     "Filmen Hamnet följer William Shakespeare när han bearbetar sorgen efter att ha förlorat en familjemedlem. Vem var det som dog och inspirerade honom att skriva Hamlet?": Hans son 
+    "Nintendo avslöjade sin kommande film 'The legend of Zelda' i Juli 2025 men vad heter skådespelaren för Link?": Benjamin Evan Ainsworth
 
 // Random
     "Vilken 'typisk' frukt är känd för att vara radioaktiv?": Banan
-    "Vilken är den vanligaste blodgruppen?": Blodgrupp O
+    "Vad heter Obama i efternamn?": Obama
     "I vilken enhet uttrycks radioaktivitet?": Becquerel (Bq)
-    "Vad kallas ett tal som hålls för att hedra någon som har gått bort?": Eulogi
     "Harry Potter som vi alla älskar får (spoiler) i slutet en son. Vad är hans fulla namn?": Albus Severus Potter
+    "Vad kallas ett tal som hålls för att hedra någon som har gått bort?": Eulogi
 
-// Stage 2
+// === Stage 2 ===
+
+// Musik
+    "Vilket album är det mest sålda genom tiderna?": Michael Jacksons “Thriller”
+    "Vilken ABBA-låt blev faktiskt tvåa i Melodifestivalen innan bandet vann året därpå med 'Waterloo'?": Ring Ring (1973)
+    "Sveriges vinnare av melodifestivalen var KAJ - vad står KAJ för?": Kevin Holmström, Axel Åhman och Jakob Norrgård
+    "År 2025 är 18/50 låtar på Spotifys topplistor från en speciell typ av 'producent', vilken?": AI
+    "Vilken shakespeareansk karaktär namngav Taylor Swift en låt efter på sitt album 'The Life of a Showgirl'?": Ophelia
 
 // And this is poggers
     "Även kallad Odens Dag": Onsdag
@@ -49,9 +59,25 @@
     "Gåta: Jag har många blad, men är varken träd eller blomma. Många vill sluka mig, andra somnar i mitt sällskap. Vem är jag?": En bok
 
 // År 2025
+    "Påve Franciskus dör och en ny påve väljs efter två dagars konklav. Vilken färg på rök steg ur skorstenen när valet var klart?": Vit
+    "Vita huset reagerade med ilska på årets första avsnitt av South Park, där Trump framställdes när han hade sex med Satan. Vem var det han senare var otrogen mot Satan med i 'Lincoln Bedroom'?": JD Vance
+    "Oxford University Press utnämner “Rage Bait” till årets engelska nyord 2025. Vad betyder termen?": Innehåll skapad för att provocera och framkalla ilska online
+    "Trump svärs in som president för andra gången. Vilket nummer i ordningen av presidenter är han?": 47
     "I november kom filmen Wicked: For Good. Andra delen av en filmserie baserad på en musikal som är baserad på en film som i sin tur är baserad på en bokserie. Men vem skrev boken Trollkarlen från Oz från 1900?": L. Frank Baum
+    
 
 // Random
     "Vad hette det projekt där de första kärnvapnen utvecklades under andra världskriget?": Manhattanprojektet
     "Vilket ord används för att beskriva termer som härmar ljud?": onomatopoetiska
-    "Vilken planet i vårt solsystem har den högsta genomsnittliga temperaturen?": Venus
+    "Vilket land har en nationell sport som är att bära sin fru på ryggen?": Finland
+    "Vad gör pingviner ofta när de blir kära?": Ger varandra en sken 
+    "Vilken är den vanligaste blodgruppen?": Blodgrupp O
+
+
+
+    # // Djur
+    # "Vilket djur har den starkaste bitkraften i världen?": Krokodil
+    # "Vilket djur har flest tänder?": Snigel
+    # "Hur många armar har en bläckfisk?": 8
+    # "Vilket datum firar vi Djurens dag?": 4 e Oktober
+    # "Vad är påfågelöga, sorgmantel och amiral exempel på?": Fjärilar
