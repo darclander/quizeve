@@ -1,7 +1,6 @@
 
-
 build:
-	cd frontend && npm run build
+	make -C frontend build
 	rm -rf ./backend/static/
 	cp -r ./frontend/public/ ./backend/static/
 	cp -r ./sounds/ ./backend/static/

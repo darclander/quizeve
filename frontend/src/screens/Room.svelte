@@ -18,7 +18,12 @@
     let isHost = false;
     $: hasAttempted = currentQuestion?.attempted_players?.includes(username) ?? false;
     let question_text = "";
-    
+
+    // Stage tabs
+    let activeStage = null;
+    $: stages = Object.keys(config ?? {});
+    $: if (!stages.includes(activeStage)) activeStage = stages[0] ?? null;
+
 
   onMount(() => {
     if (!username) {
@@ -26,7 +31,7 @@
       return;
     }
 
-    socket = io("http://192.168.1.91:5000");
+    socket = io("http://192.168.1.156:5000");
 
     socket.emit("join_room", { room: roomCode,
                                 username: username, 
@@ -180,34 +185,39 @@
     </div>
   {/if}
   
-  {#if isHost && config}
-  <div class="board">
-    {#each Object.keys(config) as stage}
-      <div class="stage">
-        <div class="stage-title">{stage}</div>
+  {#if isHost && activeStage}
+    <div class="tabs">
+      {#each stages as stage}
+        <button
+          class="tab"
+          class:active={stage === activeStage}
+          on:click={() => (activeStage = stage)}
+        >
+          {stage}
+        </button>
+      {/each}
+    </div>
 
-        <div class="categories">
-          {#each Object.keys(config[stage].categories) as category}
-            <div class="category-column">
-              <div class="category-title">{category}</div>
+    <div class="board">
+      <div class="categories">
+        {#each Object.keys(config[activeStage].categories) as category}
+          <div class="category-column">
+            <div class="category-title">{category}</div>
 
-              {#each Object.keys(config[stage].categories[category]) as value}
-                <button
-                  class="question {revealed[`${stage}:${category}:${value}`] ? 'revealed' : ''}"
-                  on:click={() => isHost && revealQuestion(stage, category, value)}
-                  disabled={revealed[`${stage}:${category}:${value}`]}>
-                  {revealed[`${stage}:${category}:${value}`] 
-                    ? config[stage].categories[category][value]
-                    : value}
-                </button>
-              {/each}
-
-            </div>
-          {/each}
-        </div>
+            {#each Object.keys(config[activeStage].categories[category]) as value}
+              <button
+                class="question {revealed[`${activeStage}:${category}:${value}`] ? 'revealed' : ''}"
+                on:click={() => revealQuestion(activeStage, category, value)}
+                disabled={revealed[`${activeStage}:${category}:${value}`]}>
+                {revealed[`${activeStage}:${category}:${value}`]
+                  ? config[activeStage].categories[category][value]
+                  : value}
+              </button>
+            {/each}
+          </div>
+        {/each}
       </div>
-    {/each}
-  </div>
+    </div>
   {/if}
 
   <!-- HOST CONTROLS AT THE BOTTOM -->
@@ -240,16 +250,16 @@
 
 .buzz-screen {
   position: fixed;
-  top:0;
-  left:0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   background: #5fa8ff;
-  display:flex;
+  display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  color:white;
+  color: white;
   font-size: 3rem;
   z-index: 99999;
 }
@@ -258,11 +268,11 @@
   margin-top: 20px;
   padding: 32px 64px;
   font-size: 2rem;
-  border:none;
+  border: none;
   border-radius: 10px;
-  background:white;
-  color:#5fa8ff;
-  cursor:pointer;
+  background: white;
+  color: #5fa8ff;
+  cursor: pointer;
 }
 
 .question-screen {
@@ -303,6 +313,26 @@
   margin-top: 20px;
 }
 
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.tabs button.tab {
+  width: auto;
+  padding: 12px 28px;
+  background: #cbd5e1;
+  color: #1f2937;
+  font-weight: bold;
+}
+
+.tabs button.tab.active {
+  background: #1e40af;
+  color: white;
+}
+
 /* BOARD */
 .board {
   display: flex;
@@ -310,19 +340,6 @@
   gap: 40px;
   margin: 20px auto;
   max-width: 1400px;
-}
-
-.stage {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.stage-title {
-  font-size: 1.8rem;
-  font-weight: bold;
-  text-align: center;
-  margin-bottom: 10px;
 }
 
 .categories {
@@ -407,10 +424,7 @@ button:disabled {
   padding-top: clamp(60px, 8vw, 100px);
 }
 
-
-
 .card {
-  /* background: white; */
   padding: 28px;
   border-radius: 14px;
   display: flex;
@@ -418,7 +432,6 @@ button:disabled {
   justify-content: center;
   width: 360px;
   text-align: center;
-  /* box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); */
 }
 
 ul {
@@ -460,7 +473,6 @@ button {
   box-shadow: 0 2px 4px rgba(0,0,0,0.1); /* optional shadow */
 }
 
-
 .player {
   padding: 1%; /* padding around each player */
   display: flex;
@@ -493,7 +505,6 @@ button {
   font-weight: bold;
 }
 
-
 /* BUTTON */
 .press-button {
   width: 150px;
@@ -524,6 +535,5 @@ button {
   background-color: #9ca3af; /* gray */
   cursor: not-allowed;
 }
-
 
 </style>
